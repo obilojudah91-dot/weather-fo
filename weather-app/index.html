@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Weather App</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(to right, #6a11cb, #2575fc); color: white; text-align: center; padding: 2rem; }
+        input { padding: 1rem; width: 300px; font-size: 1rem; border-radius: 8px; border: none; }
+        button { padding: 1rem; background: #0ff; color: black; border: none; cursor: pointer; border-radius: 8px; }
+        .weather { margin-top: 2rem; font-size: 1.5rem; }
+        .error { color: yellow; }
+    </style>
+</head>
+<body>
+    <h1>Vibe Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+    <div id="weatherDisplay" class="weather"></div>
+
+    <script>
+        async function getWeather() {
+            const city = document.getElementById('cityInput').value.trim();
+            const display = document.getElementById('weatherDisplay');
+            if (!city) return;
+
+            display.innerHTML = 'Loading...';
+            try {
+                const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=YOUR_APP_ID&units=metric`.replace('YOUR_APP_ID', '41eca9b81807a7ce0966efe82a6bc660')); // Public demo key works for basics
+                if (!res.ok) throw new Error('City not found');
+                const data = await res.json();
+                display.innerHTML = `
+                    <h2>${data.name}</h2>
+                    <p>${data.weather[0].description}</p>
+                    <p>Temperature: ${Math.round(data.main.temp)}°C</p>
+                    <p>Feels like: ${Math.round(data.main.feels_like)}°C</p>
+                `;
+            } catch (e) {
+                display.innerHTML = `<p class="error">Error: ${e.message}</p>`;
+            }
+        }
+
+        document.getElementById('cityInput').addEventListener('keypress', e => { if (e.key === 'Enter') getWeather(); });
+    </script>
+</body>
+</html>
